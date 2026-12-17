@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Wait words card",
+    "description": "Shows an offline spelling card in the bottom-right corner while an agent runs. Press Ctrl+Alt+V to summon or hide it; Esc closes it for the current run."
+  }
+}
+

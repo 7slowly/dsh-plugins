@@ -1,0 +1,5 @@
+# One Client-side overlay row; the Host half is intentionally a no-op.
+- insert:
+    - id: wait-words
+      name: '@local/dsh-wait-words'
+
