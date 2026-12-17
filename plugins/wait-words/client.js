@@ -46,11 +46,11 @@ window.__ModuleLoader__.load({
 
     const EN = {
       title: 'Wait words', done: 'Session finished', hide: 'Hide',
-      hint: 'Click the card, then type · Tab reveals · Esc hides · Ctrl+Alt+V summons',
+      hint: 'Click the card, then type · Backspace erases · Enter clears · Tab reveals · Esc hides · Ctrl+Alt+V summons',
     };
     const ZH = {
       title: '等待时的单词卡', done: '会话已完成', hide: '隐藏',
-      hint: '点击卡片后拼写 · Tab 查看答案 · Esc 隐藏 · Ctrl+Alt+V 呼出',
+      hint: '点击卡片后拼写 · 退格/删除删一个字母 · 回车清空 · Tab 查看答案 · Esc 隐藏 · Ctrl+Alt+V 呼出',
     };
 
     const CSS = [
@@ -183,6 +183,15 @@ window.__ModuleLoader__.load({
             if (event.key === "Escape") { event.preventDefault(); hide(true); return; }
             if (event.key === "Tab") {
               event.preventDefault(); setRevealed((value) => !value); setTyped(0); return;
+            }
+            if (event.key === "Backspace" || event.key === "Delete") {
+              event.preventDefault();
+              if (revealed) setRevealed(false);
+              setTyped((value) => Math.max(0, value - 1));
+              return;
+            }
+            if (event.key === "Enter") {
+              event.preventDefault(); setRevealed(false); setTyped(0); return;
             }
             if (event.key.length !== 1 || !/[a-zA-Z]/.test(event.key)) return;
             event.preventDefault();
