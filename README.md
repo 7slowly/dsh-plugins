@@ -1,13 +1,13 @@
 # DSH 插件收纳仓库
 
-我自己写的 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件收纳仓库。仓库名 `dsh-tcloud-dashboard` 只是历史名称，**不代表 tcloud-dashboard 是这个仓库的主体**：仓库本身只做收纳，根目录不放插件代码。
+我自己写的 [DeepSeek Harness（DSH）](https://github.com/deepseek-ai/deepseek-harness) 插件收纳仓库。仓库本身只做收纳，**不代表某个插件是这个仓库的主体**，根目录不放插件代码。
 
 每个 `plugins/<name>/` 都是一个**独立的本地 bundle**：目录自带 `package.json`（声明 `dsh.bundle.patch`）、`cordis.patch.yml` 与运行文件，彼此完全并列、互不依赖，可以单独安装、单独启用或停用。
 
 ## 结构
 
 ```text
-dsh-tcloud-dashboard/          ← 收纳容器（不是某个插件）
+dsh-plugins/                   ← 收纳容器（不是某个插件）
 ├── README.md                  ← 插件清单与新增约定
 └── plugins/
     ├── tcloud-dashboard/      ← 插件 A：转发节点监控

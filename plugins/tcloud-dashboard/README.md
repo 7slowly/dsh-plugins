@@ -16,7 +16,7 @@
 | 界面 | React 18（宿主提供）、纯 JavaScript、CSS 自定义属性 |
 | 数据来源 | 主机节点面板的 `/api/nodes`；可选腾讯云 CVM / Lighthouse 云监控 |
 | 依赖 | 无第三方运行时依赖，无构建步骤 |
-| 仓库 | [7slowly/dsh-tcloud-dashboard](https://github.com/7slowly/dsh-tcloud-dashboard) |
+| 仓库 | [7slowly/dsh-plugins](https://github.com/7slowly/dsh-plugins) |
 
 插件只做**适配器与视图**。探活、巡检、自愈与采集由主机上的面板和守护脚本完成；插件不重复采集，也不解析巡检报告 Markdown。
 
