@@ -11,7 +11,7 @@
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "locale/*.json", "README.md"],
+  "files": ["index.js", "client.js", "cordis.patch.yml", "icon.svg", "locale/*.json", "data/*.json", "README.md"],
   "engines": { "dsh": "^0.3.0-rc.3" },
   "dsh": {
     "bundle": { "patch": "./cordis.patch.yml" },

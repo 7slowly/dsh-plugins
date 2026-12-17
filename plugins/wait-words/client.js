@@ -1,4 +1,4 @@
-/** @local/dsh-wait-words: browser half. Self-contained, no network, no build step. */
+/** @local/dsh-wait-words: browser half. Wordbooks are fetched live from the Host. */
 window.__ModuleLoader__.load({
   id: '@local/dsh-wait-words',
   factory(require) {
@@ -6,133 +6,28 @@ window.__ModuleLoader__.load({
     const h = React.createElement;
 
     const NS = 'waitWords';
+    const API_WORDS = '/dsh-wait-words/api/words';
     const POPUP_DELAY_MS = 5000;
     const HIDE_LINGER_MS = 1500;
     const PREFS_KEY = 'dsh-wait-words.prefs';
     const LEGACY_KEY = 'dsh-wait-words.progress';
-
-    // Hand-curated offline wordbook: [word, Chinese gloss]. No external dataset.
-    const WORDS = [
-      ['abandon', 'v. 放弃'], ['absorb', 'v. 吸收'], ['abstract', 'a. 抽象的'],
-      ['accelerate', 'v. 加速'], ['accommodate', 'v. 容纳'], ['accumulate', 'v. 积累'],
-      ['accurate', 'a. 准确的'], ['acknowledge', 'v. 承认'], ['acquire', 'v. 获得'],
-      ['adapt', 'v. 适应'], ['adequate', 'a. 足够的'], ['adjacent', 'a. 毗邻的'],
-      ['advocate', 'v. 提倡'], ['aesthetic', 'a. 审美的'], ['aggregate', 'n. 总量'],
-      ['allocate', 'v. 分配'], ['ambiguous', 'a. 模棱两可的'], ['analyze', 'v. 分析'],
-      ['anticipate', 'v. 预料'], ['apparent', 'a. 明显的'], ['appropriate', 'a. 恰当的'],
-      ['arbitrary', 'a. 任意的'], ['assess', 'v. 评估'], ['assume', 'v. 假定'],
-      ['attribute', 'v. 归因于'], ['authentic', 'a. 真实的'], ['beneficial', 'a. 有益的'],
-      ['capacity', 'n. 容量'], ['coherent', 'a. 连贯的'], ['collaborate', 'v. 协作'],
-      ['compensate', 'v. 补偿'], ['competent', 'a. 胜任的'], ['comprehensive', 'a. 全面的'],
-      ['concentrate', 'v. 集中'], ['consequence', 'n. 后果'], ['consistent', 'a. 一致的'],
-      ['constitute', 'v. 构成'], ['contemporary', 'a. 当代的'], ['contradict', 'v. 反驳'],
-      ['contribute', 'v. 贡献'], ['convey', 'v. 传达'], ['crucial', 'a. 关键的'],
-      ['deliberate', 'a. 蓄意的'], ['demonstrate', 'v. 论证'], ['derive', 'v. 源于'],
-      ['diminish', 'v. 减少'], ['distinct', 'a. 截然不同的'], ['efficient', 'a. 高效的'],
-      ['eliminate', 'v. 消除'], ['emerge', 'v. 出现'], ['emphasize', 'v. 强调'],
-      ['enhance', 'v. 增强'], ['evaluate', 'v. 评价'], ['evident', 'a. 明显的'],
-      ['explicit', 'a. 明确的'], ['facilitate', 'v. 促进'], ['fundamental', 'a. 基本的'],
-      ['generate', 'v. 产生'], ['guarantee', 'v. 保证'], ['identical', 'a. 完全相同的'],
-      ['implement', 'v. 实施'], ['imply', 'v. 暗示'], ['incentive', 'n. 激励'],
-      ['indicate', 'v. 表明'], ['inevitable', 'a. 不可避免的'], ['innovative', 'a. 创新的'],
-      ['integrate', 'v. 整合'], ['interpret', 'v. 解释'], ['justify', 'v. 证明正当'],
-      ['maintain', 'v. 维持'], ['moderate', 'a. 适度的'], ['negotiate', 'v. 协商'],
-      ['obtain', 'v. 获得'], ['persistent', 'a. 持续的'], ['potential', 'a. 潜在的'],
-      ['precise', 'a. 精确的'], ['prevail', 'v. 盛行'], ['prioritize', 'v. 优先处理'],
-      ['prompt', 'v. 促使'], ['reinforce', 'v. 强化'], ['reluctant', 'a. 不情愿的'],
-      ['resilient', 'a. 有韧性的'], ['restrict', 'v. 限制'], ['subsequent', 'a. 随后的'],
-      ['substantial', 'a. 大量的'], ['sufficient', 'a. 充足的'], ['sustain', 'v. 维持'],
-      ['tremendous', 'a. 巨大的'], ['verify', 'v. 核实'], ['viable', 'a. 可行的'],
-    ];
-
-    // Short English glosses for the wordbook, written for this plugin.
-    const GLOSS_EN = {
-      abandon: 'to give up completely', absorb: 'to take in', abstract: 'not concrete',
-      accelerate: 'to speed up', accommodate: 'to make room for', accumulate: 'to pile up',
-      accurate: 'correct and exact', acknowledge: 'to admit or recognize', acquire: 'to gain',
-      adapt: 'to adjust to change', adequate: 'enough', adjacent: 'next to',
-      advocate: 'to publicly support', aesthetic: 'related to beauty', aggregate: 'a total',
-      allocate: 'to assign a share', ambiguous: 'open to more than one meaning', analyze: 'to study in detail',
-      anticipate: 'to expect beforehand', apparent: 'clearly visible', appropriate: 'suitable',
-      arbitrary: 'based on random choice', assess: 'to evaluate', assume: 'to suppose',
-      attribute: 'to credit as a cause', authentic: 'genuine', beneficial: 'helpful',
-      capacity: 'the amount something holds', coherent: 'logically connected', collaborate: 'to work together',
-      compensate: 'to make up for', competent: 'capable', comprehensive: 'covering everything',
-      concentrate: 'to focus', consequence: 'a result', consistent: 'steady and unchanging',
-      constitute: 'to make up', contemporary: 'of the present time', contradict: 'to say the opposite',
-      contribute: 'to give a part', convey: 'to communicate', crucial: 'decisively important',
-      deliberate: 'done on purpose', demonstrate: 'to show clearly', derive: 'to come from',
-      diminish: 'to become smaller', distinct: 'clearly different', efficient: 'without waste',
-      eliminate: 'to remove', emerge: 'to appear', emphasize: 'to stress',
-      enhance: 'to improve', evaluate: 'to judge the value of', evident: 'obvious',
-      explicit: 'stated plainly', facilitate: 'to make easier', fundamental: 'basic',
-      generate: 'to produce', guarantee: 'to promise', identical: 'exactly the same',
-      implement: 'to put into effect', imply: 'to suggest indirectly', incentive: 'a motive to act',
-      indicate: 'to point out', inevitable: 'unavoidable', innovative: 'introducing new ideas',
-      integrate: 'to combine into one', interpret: 'to explain the meaning', justify: 'to show to be right',
-      maintain: 'to keep in good state', moderate: 'not extreme', negotiate: 'to discuss terms',
-      obtain: 'to get', persistent: 'continuing steadily', potential: 'possible in the future',
-      precise: 'exact', prevail: 'to win out', prioritize: 'to order by importance',
-      prompt: 'to cause an action', reinforce: 'to strengthen', reluctant: 'unwilling',
-      resilient: 'able to recover quickly', restrict: 'to limit', subsequent: 'following later',
-      substantial: 'large in amount', sufficient: 'as much as needed', sustain: 'to keep going',
-      tremendous: 'very great', verify: 'to check the truth of', viable: 'workable',
-    };
-
-    // Everyday spoken expressions: [phrase, Chinese gloss, English note].
-    const PHRASES = [
-      ["What's up", '最近怎么样；怎么了', 'casual greeting'],
-      ['How is it going', '最近还好吗', 'how are you doing'],
-      ['Long time no see', '好久不见', 'greeting after a long gap'],
-      ['No worries', '没关系；别担心', 'it is fine, do not worry'],
-      ['Never mind', '没事；别在意', 'forget it'],
-      ['My bad', '我的错', 'my mistake'],
-      ['Sounds good', '听起来不错；就这么定', 'that works for me'],
-      ['Fair enough', '有道理；行吧', 'that is reasonable'],
-      ['No big deal', '没什么大不了', 'not a problem'],
-      ['You got it', '没问题；明白了', 'sure, I will do it'],
-      ["I'm down", '我加入；我愿意', 'I am in'],
-      ['Make sense', '说得通；有道理', 'that is logical'],
-      ['Hang on', '等一下', 'wait a moment'],
-      ['Take your time', '不着急', 'no rush'],
-      ["I'm on my way", '我在路上了', 'I am coming now'],
-      ["Let's call it a day", '今天就到这儿吧', 'let us stop working for today'],
-      ['It is up to you', '你决定', 'you decide'],
-      ['Give me a hand', '搭把手', 'help me'],
-      ['Keep me posted', '随时告诉我进展', 'keep me updated'],
-      ['Cut to the chase', '直说吧', 'get to the point'],
-      ['Sleep on it', '再想想，明天再定', 'decide later after resting'],
-      ['On the same page', '想法一致', 'in agreement'],
-      ['Fingers crossed', '祈祷顺利', 'hoping for good luck'],
-      ['Speak of the devil', '说曹操曹操到', 'the person we mentioned appears'],
-      ['Break a leg', '祝你好运', 'good luck before a performance'],
-      ['Piece of cake', '小菜一碟', 'very easy'],
-      ['Hit the road', '出发；上路', 'let us leave'],
-      ["I'm all ears", '洗耳恭听', 'I am listening'],
-      ["Let's grab a bite", '去吃点东西吧', 'let us get something to eat'],
-      ['Get the hang of it', '上手了；摸到门道', 'learn how to do it'],
-      ["I'm beat", '我累坏了', 'I am exhausted'],
-      ['Wrap it up', '收尾吧', 'finish it'],
-      ['Just in case', '以防万一', 'as a precaution'],
-      ['Touch base', '碰一下；简短同步', 'briefly sync'],
-      ['That is on me', '我请客；算我的', 'my treat'],
-      ['That is a bummer', '真遗憾', 'that is disappointing'],
-      ['Not my cup of tea', '不是我的菜', 'not my preference'],
-      ['Do not mention it', '不客气', 'you are welcome'],
-      ["I'll keep that in mind", '我记下了', 'I will remember'],
-      ["I'll catch you later", '回头聊', 'see you later'],
-    ];
 
     const LANGS = ['zh', 'both', 'en'];
     const LANGTAG = { zh: '中', both: '双语', en: 'EN' };
     const EN = {
       title: 'Wait words', done: 'Session finished', hide: 'Hide',
       modeWord: 'Words', modePhrase: 'Phrases', switchLang: 'Switch language',
+      refresh: 'Refresh words', loading: 'Loading words…',
+      empty: 'No words yet. Set sourceUrl / sourcePath, or place ~/.dsh/wait-words.json, then press ↻.',
+      failed: 'Word source failed: ',
       hint: 'Click the card, then type · Backspace erases · Enter clears · Tab reveals · Esc hides · Ctrl+Alt+V summons',
     };
     const ZH = {
       title: '等待时的单词卡', done: '会话已完成', hide: '隐藏',
       modeWord: '单词', modePhrase: '口语', switchLang: '切换语言',
+      refresh: '刷新词源', loading: '正在获取词源…',
+      empty: '还没有词源：配置 sourceUrl / sourcePath，或放 ~/.dsh/wait-words.json，再点 ↻ 刷新',
+      failed: '词源获取失败：',
       hint: '点击卡片后拼写 · 退格/删除删一个字母 · 回车清空 · Tab 查看答案 · Esc 隐藏 · Ctrl+Alt+V 呼出',
     };
 
@@ -161,10 +56,27 @@ window.__ModuleLoader__.load({
       ".ww-cursor{animation:ww-blink 1s steps(1) infinite}",
       "@keyframes ww-blink{50%{border-color:transparent}}",
       ".ww-hint{margin-top:8px;text-align:center;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-tertiary,#888)}",
+      ".ww-empty{margin:16px 0 8px;text-align:center;font-size:12px;line-height:1.6;color:var(--dsw-alias-label-secondary,#666)}",
       "@media(max-width:520px){.ww-card{right:12px;bottom:12px;width:250px}}",
     ].join("");
 
     function identity(value) { return value; }
+
+    function entries(value) {
+      return (Array.isArray(value) ? value : [])
+        .map((item) => (Array.isArray(item) && item.length >= 2 ? [String(item[0]), String(item[1] || ''), String(item[2] || '')] : null))
+        .filter((item) => item && item[0]);
+    }
+
+    async function fetchWords(force) {
+      const res = await fetch(API_WORDS + (force ? '?force=1' : ''), { signal: AbortSignal.timeout(9000) });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      return {
+        words: entries(data.words), phrases: entries(data.phrases),
+        source: String(data.source || 'none'), error: data.ok ? '' : String(data.error || ''),
+      };
+    }
 
     function readPrefs() {
       const base = { lang: 'zh', mode: 'word', wordCursor: 0, phraseCursor: 0 };
@@ -172,14 +84,13 @@ window.__ModuleLoader__.load({
         const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
         if (LANGS.includes(p.lang)) base.lang = p.lang;
         if (p.mode === 'word' || p.mode === 'phrase') base.mode = p.mode;
-        if (Number.isInteger(p.wordCursor) && p.wordCursor >= 0) base.wordCursor = p.wordCursor % WORDS.length;
-        if (Number.isInteger(p.phraseCursor) && p.phraseCursor >= 0) base.phraseCursor = p.phraseCursor % PHRASES.length;
+        if (Number.isInteger(p.wordCursor) && p.wordCursor >= 0) base.wordCursor = p.wordCursor;
+        if (Number.isInteger(p.phraseCursor) && p.phraseCursor >= 0) base.phraseCursor = p.phraseCursor;
         return base;
       } catch (_) {
-        // Migrate the first version's single cursor, if present.
         try {
           const old = JSON.parse(localStorage.getItem(LEGACY_KEY) || '{}');
-          if (Number.isInteger(old.cursor) && old.cursor >= 0) base.wordCursor = old.cursor % WORDS.length;
+          if (Number.isInteger(old.cursor) && old.cursor >= 0) base.wordCursor = old.cursor;
         } catch (_) {}
         return base;
       }
@@ -227,6 +138,7 @@ window.__ModuleLoader__.load({
         const [typed, setTyped] = React.useState(0);
         const [revealed, setRevealed] = React.useState(false);
         const [banner, setBanner] = React.useState('');
+        const [feed, setFeed] = React.useState({ words: [], phrases: [], source: 'loading', error: '' });
         const card = React.useRef(null);
         const visibleRef = React.useRef(visible);
         const runningRef = React.useRef(anyRunning);
@@ -235,18 +147,26 @@ window.__ModuleLoader__.load({
         const arm = React.useRef(null);
         const hideTimer = React.useRef(null);
 
-        const list = mode === 'phrase' ? PHRASES : WORDS;
+        const list = mode === 'phrase' ? feed.phrases : feed.words;
         const cursor = mode === 'phrase' ? phraseCursor : wordCursor;
         const setCursor = mode === 'phrase' ? setPhraseCursor : setWordCursor;
         const cursorKey = mode === 'phrase' ? 'phraseCursor' : 'wordCursor';
-        const index = cursor % list.length;
-        const entry = list[index];
+        const index = list.length ? cursor % list.length : 0;
+        const entry = list[index] || ['', '', ''];
         const name = entry[0];
         const zh = entry[1];
-        const en = mode === 'phrase' ? entry[2] : GLOSS_EN[name];
+        const en = entry[2];
         const t = lang === 'en' ? EN : ZH;
         const gloss = lang === 'zh' ? zh : lang === 'en' ? (en || zh) : (en ? zh + ' · ' + en : zh);
 
+        function loadFeed(force) {
+          if (force) setFeed((prev) => ({ ...prev, source: 'loading', error: '' }));
+          fetchWords(force)
+            .then((next) => setFeed(next))
+            .catch((error) => setFeed({ words: [], phrases: [], source: 'error', error: String(error) }));
+        }
+
+        React.useEffect(() => { loadFeed(false); }, []);
         React.useEffect(() => { visibleRef.current = visible; }, [visible]);
         React.useEffect(() => { runningRef.current = anyRunning; }, [anyRunning]);
         React.useEffect(() => { setTyped(0); setRevealed(false); }, [mode, index]);
@@ -263,6 +183,7 @@ window.__ModuleLoader__.load({
         }
 
         function complete() {
+          if (!list.length) return;
           setTyped(0); setRevealed(false);
           setCursor((value) => {
             const next = (value + 1) % list.length;
@@ -328,7 +249,7 @@ window.__ModuleLoader__.load({
 
         React.useEffect(() => {
           function onKey(event) {
-            if (!visible || document.activeElement !== card.current) return;
+            if (!visible || !name || document.activeElement !== card.current) return;
             if (event.key === 'Escape') { event.preventDefault(); hide(true); return; }
             if (event.key === 'Tab') {
               event.preventDefault(); setRevealed((value) => !value); setTyped(0); return;
@@ -354,7 +275,7 @@ window.__ModuleLoader__.load({
           }
           document.addEventListener('keydown', onKey);
           return () => document.removeEventListener('keydown', onKey);
-        }, [visible, typed, revealed, mode, index]);
+        }, [visible, typed, revealed, mode, index, name]);
 
         const letters = name.split('').map((ch, i) => {
           const isSpace = ch === ' ';
@@ -367,6 +288,10 @@ window.__ModuleLoader__.load({
           }, revealed || i < typed ? ch : '');
         });
 
+        const emptyText = feed.source === 'loading'
+          ? t('loading')
+          : feed.error ? t('failed') + feed.error : t('empty');
+
         return h(React.Fragment, null,
           h('style', { id: 'ww-styles' }, CSS),
           visible ? h('section', {
@@ -378,7 +303,11 @@ window.__ModuleLoader__.load({
           },
             h('div', { className: 'ww-head' },
               h('span', { className: 'ww-title' }, t('title')),
-              h('span', { className: 'ww-progress' }, (index + 1) + ' / ' + list.length),
+              h('span', { className: 'ww-progress' }, list.length ? (index + 1) + ' / ' + list.length : '—'),
+              h('button', {
+                className: 'ww-btn', type: 'button', 'aria-label': t('refresh'), title: t('refresh'),
+                onClick() { loadFeed(true); if (card.current) card.current.focus(); },
+              }, '↻'),
               h('button', {
                 className: 'ww-btn', type: 'button', 'aria-label': t('switchLang'),
                 title: t('switchLang'), onClick: switchLang,
@@ -397,9 +326,12 @@ window.__ModuleLoader__.load({
                 onClick() { switchMode('phrase'); },
               }, t('modePhrase'))),
             banner ? h('div', { className: 'ww-banner', role: 'status' }, banner) : null,
-            h('div', { className: 'ww-trans' }, gloss),
-            h('div', { className: 'ww-word' }, letters),
-            h('div', { className: 'ww-hint' }, t('hint')),
+            list.length
+              ? h(React.Fragment, null,
+                  h('div', { className: 'ww-trans' }, gloss),
+                  h('div', { className: 'ww-word' }, letters),
+                  h('div', { className: 'ww-hint' }, t('hint')))
+              : h('div', { className: 'ww-empty' }, emptyText),
           ) : null,
         );
       };
